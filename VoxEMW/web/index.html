@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <!-- iPad 全屏:加到主屏幕后独立打开,无地址栏;状态栏随页面底色 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090909" />
+  <title>VoxEMW 数字人对话</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261214f" />
+</head>
+<body>
+  <main class="stage" aria-label="VoxEMW 数字人对话">
+    <div class="avatar-stage" id="avatar-stage">
+      <div id="avatar-placeholder" role="img" aria-label="空白头像"></div>
+      <div class="avatar-window" id="avatar-window" role="group" aria-label="人物画面，方向键可移动">
+        <canvas id="avatar-canvas" width="512" height="512" role="img" aria-label="数字人实时画面" hidden></canvas>
+        <button id="avatar-resize" class="avatar-resize" type="button" aria-label="调整大小，可拖动或使用方向键" hidden></button>
+      </div>
+    </div>
+    <footer class="controls">
+      <div class="feedback">
+        <p id="caption" role="status"></p>
+        <p id="avatar-photo-status" role="status"></p>
+      </div>
+      <div class="action-bar">
+        <fieldset class="input-modes" aria-label="输入方式">
+          <label><input id="voice-mode" type="radio" name="input-mode" checked /><span>语音</span></label>
+          <label><input id="text-mode" type="radio" name="input-mode" /><span>文字</span></label>
+        </fieldset>
+        <div class="persona-controls">
+          <select id="persona-select" aria-label="切换人物" disabled></select>
+          <button id="persona-import" type="button" disabled>导入人物</button>
+          <input id="persona-file" type="file" accept=".md,.markdown,text/markdown" hidden />
+        </div>
+        <div id="avatar-tools" class="avatar-tools" hidden>
+          <button id="avatar-upload" type="button">上传人物照片</button>
+          <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+          <button id="avatar-reset" type="button" hidden>重置头像</button>
+          <button id="avatar-fit" type="button" hidden>放大画面</button>
+          <button id="avatar-adjust" type="button" hidden>调整画面</button>
+        </div>
+        <div id="voice-controls">
+          <button id="mic-btn" type="button" disabled>开启麦克风</button>
+        </div>
+      </div>
+    </footer>
+    <aside id="text-panel" class="text-panel" aria-label="文字对话" hidden>
+      <div class="chat-manager">
+        <select id="chat-list" aria-label="选择对话"></select>
+        <button id="chat-new" type="button">新建</button>
+        <button id="chat-delete" type="button" aria-label="删除当前对话">删除</button>
+      </div>
+      <section class="transcript" id="transcript" aria-label="对话记录" role="log" tabindex="0"></section>
+      <form id="text-form" class="text-form">
+        <textarea id="message-input" rows="1" required enterkeyhint="send"
+                  aria-label="消息" placeholder="输入消息…"></textarea>
+        <button id="send-btn" type="submit" disabled>发送</button>
+      </form>
+    </aside>
+  </main>
+  <video id="camera-capture" muted playsinline aria-hidden="true"></video>
+  <script src="/static/assistant.js?v=20261214g"></script>
+</body>
+</html>

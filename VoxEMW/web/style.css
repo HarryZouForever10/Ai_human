@@ -1,0 +1,290 @@
+:root {
+  color-scheme: dark;
+  --background: #090909;
+  --control: #222224;
+  --hover: #343437;
+  --text: #f3f3f1;
+  --muted: #b7b7be;
+  --selected: #efefed;
+  --selected-text: #111113;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+}
+
+.avatar-stage {
+  grid-area: 1 / 1;
+  position: relative;
+}
+
+.avatar-stage.avatar-filled { grid-area: 1 / 1 / 3 / 2; }
+.avatar-filled #avatar-canvas { object-fit: cover; }
+
+.avatar-window {
+  position: absolute;
+  inset: 0;
+}
+
+.avatar-custom .avatar-window {
+  inset: var(--avatar-top) auto auto var(--avatar-left);
+  width: var(--avatar-width);
+  height: var(--avatar-height);
+}
+
+.avatar-adjusting { z-index: 2; pointer-events: none; }
+.avatar-adjusting .avatar-window {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: move;
+  outline: 1px solid #ffffff80;
+}
+
+.avatar-adjusting .avatar-window:focus-visible { outline: 2px solid var(--selected); }
+
+.avatar-window .avatar-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 8px 0 0 0;
+  cursor: nwse-resize;
+}
+
+.avatar-resize::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+
+#avatar-placeholder {
+  position: absolute;
+  inset: 0;
+  width: clamp(54px, 16vmin, 112px);
+  aspect-ratio: 1;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #19191b;
+}
+
+#avatar-placeholder::before, #avatar-placeholder::after {
+  content: "";
+  position: absolute;
+  background: #3c3c41;
+}
+
+#avatar-placeholder::before {
+  inset: 19% 33% auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+#avatar-placeholder::after {
+  inset: 59% 17% -20%;
+  border-radius: 50% 50% 0 0;
+}
+
+#avatar-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#camera-capture {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.controls {
+  grid-area: 2 / 1;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  padding: 10px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+}
+
+.action-bar, .persona-controls, .avatar-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.persona-controls select { width: clamp(85px, 12vw, 150px); min-height: 40px; }
+
+/* 保留麦克风按钮的空间，切换模式时底部按键换行也不会改变画面高度。 */
+.text-mode #voice-controls { visibility: hidden; }
+
+button, .input-modes span {
+  display: grid;
+  min-height: 40px;
+  padding: 0 14px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:hover:enabled, .input-modes label:hover span { background: var(--hover); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, .text-form textarea:focus-visible, .input-modes input:focus-visible + span {
+  outline: 2px solid var(--selected);
+  outline-offset: 2px;
+}
+
+#mic-btn.live, #send-btn:enabled, .input-modes input:checked + span {
+  background: var(--selected);
+  color: var(--selected-text);
+}
+
+.input-modes {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--control);
+}
+
+.input-modes label { position: relative; cursor: pointer; }
+.input-modes input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.input-modes span { color: var(--muted); }
+.input-modes input:focus-visible + span { outline-offset: -3px; }
+
+.text-panel {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px auto;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  width: clamp(240px, 22vw, 340px);
+  min-height: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(16, 16, 18, 0.78);
+}
+
+@media (max-aspect-ratio: 5/4) {
+  .text-panel {
+    top: auto;
+    width: min(320px, 82%);
+    height: min(320px, 48%);
+  }
+}
+
+.chat-manager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+
+.chat-manager select, .persona-controls select {
+  min-width: 0;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.chat-manager button { min-height: 36px; padding-inline: 9px; }
+
+.transcript {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 4px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.line { display: flex; margin-bottom: 8px; }
+.line .bubble {
+  max-width: 85%;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--control);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.line.user { justify-content: flex-end; }
+.line.user .bubble { background: var(--hover); }
+.line.sys { justify-content: center; color: var(--muted); font-size: 13px; text-align: center; }
+
+.text-form { display: flex; gap: 8px; }
+.text-form textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+}
+.text-form textarea::placeholder { color: var(--muted); }
+
+.feedback {
+  position: absolute;
+  inset: auto 12px calc(100% + 4px);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.feedback p {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #090909df;
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+}
+.feedback p:empty { display: none; }
